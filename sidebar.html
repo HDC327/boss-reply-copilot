@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>BOSS 回复副驾</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<main class="panel" id="panel">
+  <header class="head">
+    <h1>BOSS 回复副驾</h1>
+    <span id="saveState" class="save"></span>
+  </header>
+
+  <section class="hero hero-empty" id="hero" aria-live="polite">
+    <div class="hero-top">
+      <div class="hero-label">当前会话</div>
+      <div class="hero-name" id="heroName">读取中…</div>
+      <div class="hero-org" id="heroOrg" hidden></div>
+    </div>
+    <div class="hero-divider" id="heroDiv" hidden></div>
+    <div class="hero-status" id="heroStatus" hidden>
+      <div class="status-line">
+        <span class="status-key">岗位</span>
+        <span class="status-val is-idle" id="stJob"><i class="dot idle"></i><span>—</span></span>
+        <button class="link-btn" id="jobUpdate" type="button" hidden>更新</button>
+      </div>
+      <div class="hero-reason" id="jobReason" hidden></div>
+      <div class="status-line">
+        <span class="status-key">回复</span>
+        <span class="status-val is-idle" id="stReply"><i class="dot idle"></i><span>—</span></span>
+        <span class="kbd-hint" id="replyHint" hidden><kbd>Tab</kbd> 填入</span>
+      </div>
+      <div class="hero-reason" id="replyReason" hidden></div>
+    </div>
+    <button class="btn btn-accent hero-cta" id="heroCta" type="button" hidden>补充岗位</button>
+  </section>
+
+  <div class="cap">快捷开关</div>
+  <section class="group">
+    <label class="row-item">
+      <span class="t">自动预测</span>
+      <span class="toggle"><input id="autoPredict" type="checkbox" checked><span class="track"></span></span>
+    </label>
+    <label class="row-item">
+      <span class="t">自动跟进</span>
+      <span class="toggle"><input id="autoFollowup" type="checkbox" checked><span class="track"></span></span>
+    </label>
+  </section>
+
+  <div class="cap">设置</div>
+  <section class="group">
+    <details class="sec">
+      <summary>
+        <span class="sec-name">个人档案</span>
+        <span class="sec-val" id="sumFacts">—</span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </summary>
+      <div class="sec-body">
+        <textarea id="facts" rows="6" spellcheck="false" aria-label="个人档案"></textarea>
+        <div class="import-row">
+          <button class="btn btn-small" id="importBtn" type="button">从文件导入</button>
+          <input id="file" type="file" accept=".md,.txt" hidden>
+        </div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>
+        <span class="sec-name">自动跟进</span>
+        <span class="sec-val" id="sumFollowup">24 小时 · 2 条</span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </summary>
+      <div class="sec-body">
+        <div class="inline-toggle">
+          <span class="fl">超过 <input id="followupHours" class="inline-num" type="number" min="1" max="720" step="1" value="24" aria-label="小时数"> 小时未回</span>
+          <label class="toggle" aria-label="超时未回时自动跟进"><input id="followupTimeOn" type="checkbox" checked><span class="track"></span></label>
+        </div>
+        <div class="inline-toggle">
+          <span class="fl">连发 <input id="followupCount" class="inline-num" type="number" min="1" max="10" step="1" value="2" aria-label="连发条数"> 条未回</span>
+          <label class="toggle" aria-label="连发未回时自动跟进"><input id="followupCountOn" type="checkbox" checked><span class="track"></span></label>
+        </div>
+        <div class="sub-head"><span>固定跟进话</span><span id="phraseCount">—</span></div>
+        <textarea id="followupPhrases" rows="4" spellcheck="false" aria-label="固定跟进话"></textarea>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>
+        <span class="sec-name">模型与回复</span>
+        <span class="sec-val" id="sumModel"><i class="dot idle"></i><span>检查中…</span></span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </summary>
+      <div class="sec-body">
+        <div class="field-row"><span class="fl">本地模型</span></div>
+        <div class="select-row">
+          <select id="model" aria-label="本地模型"></select>
+          <button class="btn btn-small" id="refreshModels" type="button">刷新</button>
+        </div>
+        <div class="field-row">
+          <span class="fl">随机程度</span>
+          <span class="slider-wrap"><input id="temperature" type="range" min="0" max="1" step="0.05" value="0.25" aria-label="随机程度"><output id="temperatureOut">0.25</output></span>
+        </div>
+        <div class="field-row"><span class="fl">最长字数</span><span class="num-unit"><input id="maxTokens" type="number" min="40" max="500" step="10" value="120" aria-label="回复最长字数"> 字</span></div>
+        <div class="field-row"><span class="fl">等待超时</span><span class="num-unit"><input id="predictTimeoutSec" type="number" min="5" max="60" step="1" value="20" aria-label="等模型超时秒数"> 秒</span></div>
+        <div><button class="btn btn-small" id="test" type="button">测试模型</button></div>
+        <pre class="result" id="result"></pre>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>
+        <span class="sec-name">预测范围</span>
+        <span class="sec-val" id="sumRange">16 条 · 240 字</span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </summary>
+      <div class="sec-body">
+        <div class="field-row"><span class="fl">聊天上下文</span><span class="num-unit"><input id="contextMessages" type="number" min="2" max="30" step="1" value="16" aria-label="聊天上下文条数"> 条</span></div>
+        <div class="field-row"><span class="fl">草稿最长</span><span class="num-unit"><input id="maxDraftChars" type="number" min="60" max="500" step="10" value="240" aria-label="草稿最长字数"> 字</span></div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>
+        <span class="sec-name">口吻学习</span>
+        <span class="sec-val" id="sumLearn">开启</span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </summary>
+      <div class="sec-body">
+        <label class="switch-line">
+          <span>记录我说过的话</span>
+          <span class="toggle"><input id="learnOn" type="checkbox" checked><span class="track"></span></span>
+        </label>
+        <div class="field-row"><span class="fl">最多保留</span><span class="num-unit"><input id="maxSamples" type="number" min="1" max="50" step="1" value="20" aria-label="最多保留范例条数"> 条</span></div>
+        <div class="field-row"><span class="fl">参考最近</span><span class="num-unit"><input id="refSamples" type="number" min="1" max="10" step="1" value="6" aria-label="参考最近范例条数"> 条</span></div>
+        <div class="mini-foot"><span>口吻范例 <b id="sampleCount">0</b> 条</span><button class="link-btn quiet" id="clear" type="button">清空</button></div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>
+        <span class="sec-name">岗位抓取</span>
+        <span class="sec-val" id="sumJob">自动</span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </summary>
+      <div class="sec-body">
+        <label class="switch-line">
+          <span>自动抓取</span>
+          <span class="toggle"><input id="autoJob" type="checkbox" checked><span class="track"></span></span>
+        </label>
+        <div class="field-row"><span class="fl">重试次数</span><span class="num-unit"><input id="jobTries" type="number" min="1" max="10" step="1" value="3" aria-label="失败重试次数"> 次</span></div>
+        <div class="field-row"><span class="fl">等待超时</span><span class="num-unit"><input id="jobWaitSec" type="number" min="3" max="60" step="1" value="15" aria-label="单次等待上限秒数"> 秒</span></div>
+        <div class="field-row"><span class="fl">重试间隔</span><span class="num-unit"><input id="jobRetrySec" type="number" min="0.2" max="10" step="0.1" value="1.5" aria-label="重试间隔秒数"> 秒</span></div>
+      </div>
+    </details>
+  </section>
+</main>
+<script src="core.js"></script>
+<script src="sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Keep personal context and local data out of Git
+profile.md
+profile.local.*
+.env
+.env.*
+*.log
+*.zip
+.screenshots/
+.trae-html-share-packages/
+node_modules/
+*.local.json
+*验收记录*
+*实测*

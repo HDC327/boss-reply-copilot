@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "BOSS 回复副驾 · 本地版",
+  "version": "0.7.0",
+  "description": "打开 BOSS 会话自动准备好岗位详情，预测下一句（Tab 接受，手动发送），HR 久未回复时给出固定跟进话；侧边栏分层显示状态、快捷开关和折叠设置。",
+  "permissions": [
+    "storage",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:1234/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "BOSS 回复副驾"
+  },
+  "side_panel": {
+    "default_path": "sidebar.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.zhipin.com/*",
+        "https://www.boss.cn/*"
+      ],
+      "js": [
+        "core.js",
+        "job.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "theme.css"
+      ],
+      "matches": [
+        "https://www.zhipin.com/*",
+        "https://www.boss.cn/*"
+      ]
+    }
+  ]
+}
